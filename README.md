@@ -1,5 +1,7 @@
 # Афіша подій
 
+[![CI](https://github.com/stkossman/engineering-culture/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/stkossman/engineering-culture/actions/workflows/ci.yml?query=branch%3Amain)
+
 «Афіша подій» — вебсервіс для публікації та перегляду анонсів. Організатори додають події з назвою, описом і статусом, а відвідувачі переглядають афішу або відкривають окремий анонс. Клієнти працюють із сервісом через HTTP API на FastAPI.
 
 ## Можливості API
