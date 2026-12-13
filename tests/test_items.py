@@ -59,3 +59,24 @@ def test_patch_rejects_invalid_values(changes):
 
     assert client.patch(path, json=changes).status_code == 422
     assert client.get(path).json() == created
+
+
+def test_delete_removes_item_and_returns_empty_response():
+    storage.clear()
+    kept = client.post("/items", json={"title": "Майстерня ліхтарів"}).json()
+    removed = client.post("/items", json={"title": "Зайвий анонс"}).json()
+
+    response = client.delete(f"/items/{removed['id']}")
+
+    assert response.status_code == 204
+    assert response.content == b""
+    assert client.get("/items").json() == [kept]
+
+
+def test_repeated_delete_returns_not_found():
+    storage.clear()
+    created = client.post("/items", json={"title": "Зайвий анонс"}).json()
+    path = f"/items/{created['id']}"
+
+    assert client.delete(path).status_code == 204
+    assert client.delete(path).status_code == 404
