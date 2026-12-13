@@ -10,7 +10,7 @@ def test_invalid_creation_does_not_add_event():
     storage.clear()
     response = client.post("/items", json={"title": "я" * 201})
 
-    assert response.status_code == 201
+    assert response.status_code == 422
     assert client.get("/items").json() == []
 
 
