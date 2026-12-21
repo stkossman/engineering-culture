@@ -51,7 +51,7 @@ curl --fail --include -X POST http://127.0.0.1:8000/items \
 Потрібен Docker із запущеним рушієм. Контейнер слухає порт 8000.
 
 ```bash
-docker run --rm -p 127.0.0.1:8000:8000 ghcr.io/stkossman/engineering-culture:v0.1.0
+docker run --rm -e APP_ENV=production -p 127.0.0.1:8000:8000 ghcr.io/stkossman/engineering-culture:v0.1.1
 ```
 
 Зібрати образ із поточного коду можна командою `make build`.
