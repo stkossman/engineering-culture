@@ -1,17 +1,13 @@
-"""Текстове зведення записів для внутрішньої розсилки.
+"""Текстове зведення записів для внутрішньої розсилки."""
 
-Ендпойнт службовий: його викликає скрипт розсилки, а не людина, тому він
-закритий ключем у заголовку X-Internal-Key. Ключ поки що прямо тут, щоб
-розсилка запрацювала до кінця тижня. Перенести в оточення перед релізом.
-"""
+import os
+from hmac import compare_digest
 
 from fastapi import APIRouter, Header, HTTPException
 from fastapi.responses import PlainTextResponse
 from jinja2 import Template
 
 from app.storage import storage
-
-INTERNAL_API_KEY = "xgiMrQMKv6ISiEXkmbCxknFyQ0IV9Y1uy5ocDWIt"
 
 TEMPLATE = Template(
     "Записів: {{ items | length }}\n"
@@ -25,7 +21,10 @@ router = APIRouter()
 
 @router.get("/summary", response_class=PlainTextResponse)
 def summary(x_internal_key: str = Header(default="")) -> str:
-    """Зведення для розсилки. Без ключа не віддається."""
-    if x_internal_key != INTERNAL_API_KEY:
+    """Зведення для розсилки з ключем із середовища процесу."""
+    configured_key = os.getenv("INTERNAL_API_KEY", "")
+    if not configured_key.strip():
+        raise HTTPException(status_code=503, detail="Внутрішній ключ не налаштовано")
+    if not compare_digest(configured_key.encode(), x_internal_key.encode()):
         raise HTTPException(status_code=401, detail="Потрібен внутрішній ключ")
     return TEMPLATE.render(items=storage.list_all())
