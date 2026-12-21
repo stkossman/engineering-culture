@@ -46,6 +46,16 @@ curl --fail --include -X POST http://127.0.0.1:8000/items \
 
 Щоб зупинити сервіс, натисніть Ctrl+C у терміналі з `make run`.
 
+### Запуск з релізу
+
+Потрібен Docker із запущеним рушієм. Контейнер слухає порт 8000.
+
+```bash
+docker run --rm -p 127.0.0.1:8000:8000 ghcr.io/stkossman/engineering-culture:v0.1.0
+```
+
+Зібрати образ із поточного коду можна командою `make build`.
+
 ## Тести й лінтер
 
 ```bash

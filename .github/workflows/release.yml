@@ -1,0 +1,43 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/stkossman/engineering-culture
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Забрати код
+        uses: actions/checkout@v7
+
+      - name: Витягти опис версії з журналу змін
+        run: |
+          awk -v version="${TAG#v}" '
+            /^## / { active = ($2 == "[" version "]"); next }
+            /^\[[^]]+\]:/ { active = 0 }
+            active { print }
+          ' CHANGELOG.md > "$RUNNER_TEMP/release-notes.md"
+          grep -q '[^[:space:]]' "$RUNNER_TEMP/release-notes.md"
+
+      - name: Увійти до GHCR
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+
+      - name: Зібрати й опублікувати образ
+        run: |
+          make build IMAGE="$IMAGE" TAG="$TAG"
+          docker push "$IMAGE:$TAG"
+
+      - name: Створити GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/release-notes.md"
