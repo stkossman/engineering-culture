@@ -24,3 +24,33 @@ def test_updated_event_moves_between_status_lists():
     assert response.status_code == 200
     assert client.get("/items?status=new").json() == []
     assert client.get("/items?status=done").json() == [created | {"status": "done"}]
+
+
+def test_create_checks_description_length_and_keeps_maximum():
+    storage.clear()
+    description = "ї" * 2000
+
+    rejected = client.post("/items", json={"title": "Виставка", "description": description + "ї"})
+    assert rejected.status_code == 422
+    assert client.get("/items").json() == []
+
+    created = client.post("/items", json={"title": "Виставка", "description": description})
+    assert created.status_code == 201
+    assert created.json()["description"] == description
+
+
+def test_patch_rejects_oversized_description_without_changing_event():
+    storage.clear()
+    created = client.post(
+        "/items", json={"title": "Виставка", "description": "Початковий опис"}
+    ).json()
+    path = f"/items/{created['id']}"
+    description = "ї" * 2000
+
+    rejected = client.patch(path, json={"description": description + "ї"})
+    assert rejected.status_code == 422
+    assert client.get(path).json() == created
+
+    updated = client.patch(path, json={"description": description})
+    assert updated.status_code == 200
+    assert updated.json() == created | {"description": description}
