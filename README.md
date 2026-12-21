@@ -91,5 +91,6 @@ make lint
 
 ## Документація
 
-- [Файли документації](docs/) та [публічний сайт](https://stkossman.github.io/engineering-culture/).
+- [Файли документації](docs/) доступні в репозиторії.
+- [Адреса GitHub Pages](https://stkossman.github.io/engineering-culture/) перенаправляється на домен профілю й повертає HTTP 404. [Розгортання в GitHub Actions](https://github.com/stkossman/engineering-culture/actions/workflows/pages.yml) проходить успішно.
 - [Runbook](docs/runbook.md), [модель загроз](docs/security.md) і [архітектурні рішення](docs/adr/).
