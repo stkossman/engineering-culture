@@ -27,7 +27,7 @@
 git clone https://github.com/stkossman/engineering-culture.git
 cd engineering-culture
 cp .env.example .env
-make run
+APP_ENV=local make run
 ```
 
 У другому терміналі перевірте, що сервіс відповідає HTTP 200 і повертає `"status":"ok"`.
@@ -70,7 +70,7 @@ make lint
 | Ключ | Типове значення | Призначення |
 | --- | --- | --- |
 | `APP_NAME` | `Starter Service` | Назва сервісу в документації API та повідомленні про запуск. |
-| `APP_ENV` | `local` | Позначка середовища в повідомленні про запуск. |
+| `APP_ENV` | Обов’язкове з v0.1.1 | Позначка середовища. Для локального запуску задайте `local`. |
 | `APP_HOST` | `127.0.0.1` | Адреса, яку слухає сервер. |
 | `APP_PORT` | `8000` | Порт HTTP-сервера. |
 | `APP_LOG_LEVEL` | `info` | Рівень журналювання Uvicorn. |
